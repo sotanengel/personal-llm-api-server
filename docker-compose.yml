@@ -1,0 +1,50 @@
+services:
+  vllm-server:
+    image: vllm/vllm-openai:latest
+    user: "2000:2000"
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /models:/models:ro
+      - /workspace:/workspace:rw
+      - /tmp:/tmp:rw
+    command: >
+      --model ${MODEL_ID:-sotanengel/Qwen2.5-Coder-32B-Instruct-GPTQ-Int4}
+      --quantization ${QUANTIZATION:-gptq}
+      --dtype ${DTYPE:-bfloat16}
+      --max-model-len ${MAX_MODEL_LEN:-32768}
+      --gpu-memory-utilization ${GPU_MEM_UTIL:-0.90}
+      --max-num-seqs ${MAX_NUM_SEQS:-8}
+      --host 0.0.0.0
+      --port 8000
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_NICE
+    restart: unless-stopped
+
+  session-proxy:
+    image: ghcr.io/sotanengel/personal-llm-api-server/session-proxy:latest
+    user: "1000:1000"
+    environment:
+      - S3_BUCKET=${S3_BUCKET}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - VLLM_BASE_URL=http://vllm-server:8000
+      - COGNITO_USER_POOL_ID=${COGNITO_USER_POOL_ID}
+      - COGNITO_CLIENT_ID=${COGNITO_CLIENT_ID}
+      - PORT=8001
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      - vllm-server
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped

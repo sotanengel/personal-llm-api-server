@@ -1,0 +1,12 @@
+node_modules/
+dist/
+cdk.out/
+.cdk.staging/
+*.js
+*.js.map
+*.d.ts
+!jest.config.js
+.env
+.env.*
+*.pem
+cdk/cdk.context.json
