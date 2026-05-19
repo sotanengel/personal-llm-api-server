@@ -83,10 +83,10 @@ app.post("/v1/chat/completions", async (c) => {
     return c.json({ error: await vllmRes.text() }, vllmRes.status as 400 | 500);
   }
 
-  const result = await vllmRes.json<{
+  const result = (await vllmRes.json()) as {
     choices: { message: { role: string; content: string } }[];
     usage?: { total_tokens: number };
-  }>();
+  };
 
   const assistantMsg = result.choices[0]?.message;
   if (assistantMsg) {

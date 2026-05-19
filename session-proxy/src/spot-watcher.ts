@@ -25,7 +25,7 @@ export class SpotWatcher {
     return res.status === 200;
   }
 
-  start(onInterruption: () => Promise<void>): NodeJS.Timeout {
+  start(onInterruption: () => Promise<void>): ReturnType<typeof setInterval> {
     let token: string | null = null;
 
     const poll = async () => {
