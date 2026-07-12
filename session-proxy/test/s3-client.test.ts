@@ -3,7 +3,9 @@ import type { Session } from "../src/session-store.js";
 
 const mockSend = vi.fn();
 vi.mock("@aws-sdk/client-s3", () => ({
-  S3Client: vi.fn(() => ({ send: mockSend })),
+  S3Client: vi.fn(function MockS3Client() {
+    return { send: mockSend };
+  }),
   PutObjectCommand: vi.fn((args) => ({ _type: "PutObject", ...args })),
   GetObjectCommand: vi.fn((args) => ({ _type: "GetObject", ...args })),
   HeadObjectCommand: vi.fn((args) => ({ _type: "HeadObject", ...args })),
