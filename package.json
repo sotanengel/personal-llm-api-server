@@ -18,5 +18,7 @@
       "esbuild": ">=0.28.1",
       "vitest": ">=3.2.6"
     }
-  }
+  },
+  "dependencies": {},
+  "devDependencies": {}
 }
