@@ -8,5 +8,15 @@
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck"
+  },
+  "pnpm": {
+    "overrides": {
+      "js-yaml": ">=4.2.0",
+      "@babel/core": ">=7.29.6",
+      "vite": ">=7.3.5",
+      "hono": ">=4.12.25",
+      "esbuild": ">=0.28.1",
+      "vitest": ">=3.2.6"
+    }
   }
 }

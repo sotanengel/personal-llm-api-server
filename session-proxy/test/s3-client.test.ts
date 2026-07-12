@@ -3,10 +3,18 @@ import type { Session } from "../src/session-store.js";
 
 const mockSend = vi.fn();
 vi.mock("@aws-sdk/client-s3", () => ({
-  S3Client: vi.fn(() => ({ send: mockSend })),
-  PutObjectCommand: vi.fn((args) => ({ _type: "PutObject", ...args })),
-  GetObjectCommand: vi.fn((args) => ({ _type: "GetObject", ...args })),
-  HeadObjectCommand: vi.fn((args) => ({ _type: "HeadObject", ...args })),
+  S3Client: vi.fn(function MockS3Client() {
+    return { send: mockSend };
+  }),
+  PutObjectCommand: vi.fn(function PutObjectCommand(this: Record<string, unknown>, args: Record<string, unknown>) {
+    Object.assign(this, { _type: "PutObject", ...args });
+  }),
+  GetObjectCommand: vi.fn(function GetObjectCommand(this: Record<string, unknown>, args: Record<string, unknown>) {
+    Object.assign(this, { _type: "GetObject", ...args });
+  }),
+  HeadObjectCommand: vi.fn(function HeadObjectCommand(this: Record<string, unknown>, args: Record<string, unknown>) {
+    Object.assign(this, { _type: "HeadObject", ...args });
+  }),
 }));
 
 const makeSession = (id: string): Session => ({
